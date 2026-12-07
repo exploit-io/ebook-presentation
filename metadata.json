@@ -1,0 +1,6 @@
+{
+  "name": "E-Book Technology & Market Asymmetries — Interactive Lecture Deck",
+  "description": "An interactive 22-slide academic presentation of Jiang & Katsamakas (2010), featuring live Salop game-theory visualizations, comparative statics, and equilibrium simulations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
