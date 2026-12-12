@@ -1,5 +1,6 @@
 import React from 'react';
 import { BASELINE_PARAMS, solveDuopoly } from '../../model/ebookModel';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface SalopCircleVizProps {
   k: number;
@@ -27,6 +28,7 @@ export const SalopCircleViz: React.FC<SalopCircleVizProps> = ({
   showEbookCenter = false,
   compact = false,
 }) => {
+  const { isFa } = useLanguage();
   const res = solveDuopoly({ ...BASELINE_PARAMS, k });
   const cx = 180;
   const cy = 165;
@@ -48,10 +50,15 @@ export const SalopCircleViz: React.FC<SalopCircleVizProps> = ({
 
   return (
     <svg
+      direction="ltr"
       viewBox="0 0 360 330"
       className="w-full h-auto max-h-[340px] select-none"
       role="img"
-      aria-label={`Salop unit circle model with physical asymmetry k equal to ${k.toFixed(2)}`}
+      aria-label={
+        isFa
+          ? `مدل دایره واحد سالوپ با عدم تقارن فیزیکی k برابر ${k.toFixed(2)}`
+          : `Salop unit circle model with physical asymmetry k equal to ${k.toFixed(2)}`
+      }
     >
       {/* Subtle reference grid cross */}
       <line x1={cx - r - 18} y1={cy} x2={cx + r + 18} y2={cy} stroke="#DFDCD4" strokeDasharray="3 4" strokeWidth="1" />
@@ -91,39 +98,71 @@ export const SalopCircleViz: React.FC<SalopCircleVizProps> = ({
       {/* Optional E-book Seller E in center */}
       {showEbookCenter && (
         <g>
-          <circle cx={cx} cy={cy} r="42" fill="#FEF3C7" stroke="#B45309" strokeWidth="1.5" strokeDasharray="4 3" />
-          <circle cx={cx} cy={cy - 9} r="8" fill="#B45309" />
-          <text x={cx} y={cy + 14} textAnchor="middle" className="fill-[#92400E] text-[10px] font-semibold">
-            E-Book Seller E
+          <circle cx={cx} cy={cy} r="44" fill="#FEF3C7" stroke="#B45309" strokeWidth="1.5" strokeDasharray="4 3" />
+          <circle cx={cx} cy={cy - 10} r="8" fill="#B45309" />
+          <text
+            x={cx}
+            y={cy + 14}
+            textAnchor="middle"
+            direction={isFa ? 'rtl' : 'ltr'}
+            className="fill-[#92400E] text-[10px] font-semibold"
+          >
+            {isFa ? 'فروشنده E' : 'E-Book Seller E'}
           </text>
         </g>
       )}
 
-      {/* Uncovered label on right midpoint */}
+      {/* Uncovered label on center */}
       {!showEbookCenter && (
         <g>
-          <text x={cx} y={cy - 10} textAnchor="middle" className="fill-[#57534E] text-[11px] font-medium">
-            Circumference = 1
+          <text
+            x={cx}
+            y={cy - 10}
+            textAnchor="middle"
+            direction={isFa ? 'rtl' : 'ltr'}
+            className="fill-[#57534E] text-[11px] font-medium"
+          >
+            {isFa ? 'محیط دایره = 1' : 'Circumference = 1'}
           </text>
           <text x={cx} y={cy + 7} textAnchor="middle" className="fill-[#1A1816] font-mono text-[12px] font-semibold">
             S_B / S_A = k = {k.toFixed(2)}
           </text>
-          <text x={cx} y={cy + 24} textAnchor="middle" className="fill-[#57534E] text-[10.5px]">
-            Uncovered: {Math.max(0, (1 - res.totalReadership) * 100).toFixed(1)}%
+          <text
+            x={cx}
+            y={cy + 24}
+            textAnchor="middle"
+            direction={isFa ? 'rtl' : 'ltr'}
+            className="fill-[#57534E] text-[10.5px]"
+          >
+            {isFa
+              ? `بدون پوشش: ${Math.max(0, (1 - res.totalReadership) * 100).toFixed(1)}%`
+              : `Uncovered: ${Math.max(0, (1 - res.totalReadership) * 100).toFixed(1)}%`}
           </text>
         </g>
       )}
 
       {/* Seller A Node (Top) */}
       <circle cx={cx} cy={cy - r} r="8" fill="#1D4ED8" stroke="#FFFFFF" strokeWidth="2.5" />
-      <text x={cx} y={cy - r - 16} textAnchor="middle" className="fill-[#1E3A8A] text-[12px] font-semibold">
-        Seller A (Online) · disutility kt
+      <text
+        x={cx}
+        y={cy - r - 16}
+        textAnchor="middle"
+        direction={isFa ? 'rtl' : 'ltr'}
+        className="fill-[#1E3A8A] text-[11.5px] font-semibold"
+      >
+        {isFa ? 'فروشنده A (آنلاین) · عدم مطلوبیت kt' : 'Seller A (Online) · disutility kt'}
       </text>
 
       {/* Seller B Node (Bottom) */}
       <circle cx={cx} cy={cy + r} r="8" fill="#15803D" stroke="#FFFFFF" strokeWidth="2.5" />
-      <text x={cx} y={cy + r + 24} textAnchor="middle" className="fill-[#166534] text-[12px] font-semibold">
-        Seller B (Offline) · disutility t
+      <text
+        x={cx}
+        y={cy + r + 24}
+        textAnchor="middle"
+        direction={isFa ? 'rtl' : 'ltr'}
+        className="fill-[#166534] text-[11.5px] font-semibold"
+      >
+        {isFa ? 'فروشنده B (آفلاین) · عدم مطلوبیت t' : 'Seller B (Offline) · disutility t'}
       </text>
 
       {/* Quarter labels */}

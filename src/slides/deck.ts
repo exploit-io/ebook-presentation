@@ -1,10 +1,11 @@
-import { PART1_SLIDES } from './part1ContextAndModel';
-import { PART2_SLIDES } from './part2SymmetricMarket';
-import { PART3_SLIDES } from './part3AsymmetriesAndSynthesis';
+import { getPart1Slides } from './part1ContextAndModel';
+import { getPart2Slides } from './part2SymmetricMarket';
+import { getPart3Slides } from './part3AsymmetriesAndSynthesis';
 import { SlideDefinition } from './slideTypes';
+import type { Lang } from '../context/LanguageContext';
 
-export const ALL_SLIDES: SlideDefinition[] = [
-  ...PART1_SLIDES,
-  ...PART2_SLIDES,
-  ...PART3_SLIDES,
-];
+export function getAllSlides(lang: Lang): SlideDefinition[] {
+  return [...getPart1Slides(lang), ...getPart2Slides(lang), ...getPart3Slides(lang)];
+}
+
+export const ALL_SLIDES: SlideDefinition[] = getAllSlides('en');

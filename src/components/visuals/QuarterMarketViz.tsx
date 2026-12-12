@@ -5,6 +5,7 @@ import {
   solveCase2PaperLeadersSymmetric,
   solveDuopoly,
 } from '../../model/ebookModel';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface QuarterMarketVizProps {
   mode: 'case1' | 'case2';
@@ -16,6 +17,7 @@ interface QuarterMarketVizProps {
  * One-quarter circular market in (x, disutility) space for Seller A at x = 0.
  */
 export const QuarterMarketViz: React.FC<QuarterMarketVizProps> = ({ mode, params }) => {
+  const { isFa } = useLanguage();
   const symParams = { ...params, k: 1, m: 1 };
   const duopoly = solveDuopoly(symParams);
   const eq =
@@ -32,7 +34,7 @@ export const QuarterMarketViz: React.FC<QuarterMarketVizProps> = ({ mode, params
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
 
-  const toX = (xVal: number) => padL + Math.max(0, Math.min(0.25, xVal)) / 0.25 * plotW;
+  const toX = (xVal: number) => padL + (Math.max(0, Math.min(0.25, xVal)) / 0.25) * plotW;
   const toY = (prob: number) => padT + (1 - Math.max(0, Math.min(1, prob))) * plotH;
 
   const xDuopoly = toX(duopoly.yA);
@@ -48,10 +50,15 @@ export const QuarterMarketViz: React.FC<QuarterMarketVizProps> = ({ mode, params
   return (
     <div className="w-full">
       <svg
+        direction="ltr"
         viewBox={`0 0 ${W} ${H}`}
         className="w-full h-auto select-none"
         role="img"
-        aria-label={`Quarter circle market share map for ${mode === 'case1' ? 'Case 1' : 'Case 2'}`}
+        aria-label={
+          isFa
+            ? `نقشه سهم بازار ربع دایره برای ${mode === 'case1' ? 'حالت ۱' : 'حالت ۲'}`
+            : `Quarter circle market share map for ${mode === 'case1' ? 'Case 1' : 'Case 2'}`
+        }
       >
         {/* Plot Background (Unserved consumers) */}
         <rect x={padL} y={padT} width={plotW} height={plotH} fill="#F5F3EE" stroke="#DFDCD4" strokeWidth="1" />
@@ -179,17 +186,19 @@ export const QuarterMarketViz: React.FC<QuarterMarketVizProps> = ({ mode, params
           x={padL + Math.max(24, (xNewY - padL) / 2)}
           y={yTop + (yRho - yTop) / 2}
           textAnchor="middle"
-          className="fill-[#1E3A8A] text-[12px] font-semibold"
+          direction={isFa ? 'rtl' : 'ltr'}
+          className="fill-[#1E3A8A] text-[11.5px] font-semibold"
         >
-          Paper Book (Seller A)
+          {isFa ? 'کتاب کاغذی (فروشنده A)' : 'Paper Book (Seller A)'}
         </text>
         <text
           x={padL + Math.max(24, (xNewY - padL) / 2)}
           y={yTop + (yRho - yTop) / 2 + 15}
           textAnchor="middle"
+          direction={isFa ? 'rtl' : 'ltr'}
           className="fill-[#1E3A8A]/80 text-[10px]"
         >
-          Type t_e2 (non-e-book)
+          {isFa ? 'تیپ t_e2 (غیرالکترونیکی)' : 'Type t_e2 (non-e-book)'}
         </text>
 
         {xRight - xYp > 55 && (
@@ -197,9 +206,10 @@ export const QuarterMarketViz: React.FC<QuarterMarketVizProps> = ({ mode, params
             x={xYp + (xRight - xYp) / 2}
             y={yRho + (yBot - yRho) / 2 + 4}
             textAnchor="middle"
-            className="fill-[#78350F] text-[11px] font-semibold"
+            direction={isFa ? 'rtl' : 'ltr'}
+            className="fill-[#78350F] text-[10.5px] font-semibold"
           >
-            E-Book (E)
+            {isFa ? 'الکترونیکی (E)' : 'E-Book (E)'}
           </text>
         )}
 
@@ -222,17 +232,26 @@ export const QuarterMarketViz: React.FC<QuarterMarketVizProps> = ({ mode, params
         </text>
 
         {/* Axis Titles */}
-        <text x={padL + plotW / 2} y={H - 8} textAnchor="middle" className="fill-[#57534E] text-[11px] font-medium">
-          Circular location x from Seller A (quarter-circle [0, 0.25])
+        <text
+          x={padL + plotW / 2}
+          y={H - 8}
+          textAnchor="middle"
+          direction={isFa ? 'rtl' : 'ltr'}
+          className="fill-[#57534E] text-[10.5px] font-medium"
+        >
+          {isFa
+            ? 'موقعیت دایره‌ای x از فروشنده A (ربع دایره 0 تا 0.25)'
+            : 'Circular location x from Seller A (quarter-circle [0, 0.25])'}
         </text>
         <text
           x={14}
           y={padT + plotH / 2}
           textAnchor="middle"
+          direction={isFa ? 'rtl' : 'ltr'}
           transform={`rotate(-90 14 ${padT + plotH / 2})`}
-          className="fill-[#57534E] text-[11px] font-medium"
+          className="fill-[#57534E] text-[10.5px] font-medium"
         >
-          E-book disutility distribution
+          {isFa ? 'توزیع عدم مطلوبیت کتاب الکترونیکی' : 'E-book disutility distribution'}
         </text>
       </svg>
 
@@ -240,25 +259,37 @@ export const QuarterMarketViz: React.FC<QuarterMarketVizProps> = ({ mode, params
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#57534E]">
         <span className="inline-flex items-center gap-1.5">
           <span className="inline-block w-3 h-3 bg-[#DBEAFE] border border-[#1D4ED8]" />
-          Paper (A)
+          {isFa ? 'کاغذی (A)' : 'Paper (A)'}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="inline-block w-3 h-3 bg-[#FDE68A] border border-[#B45309]" />
-          Switched to E-book
+          {isFa ? 'تبدیل‌شده به الکترونیکی' : 'Switched to E-book'}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="inline-block w-3 h-3 bg-[#F59E0B]/50 border border-[#B45309]" />
-          New E-book Readers
+          {isFa ? 'خوانندگان جدید الکترونیکی' : 'New E-book Readers'}
         </span>
         {priceRose ? (
           <span className="inline-flex items-center gap-1.5 text-[#B91C1C] font-medium">
             <span className="inline-block w-3 h-3 bg-[#FEE2E2] border border-[#B91C1C]" />
-            Priced-Out Paper Readers (y &lt; y^D)
+            {isFa ? (
+              <>
+                حذف‌شده‌های کاغذی (<span dir="ltr" className="font-mono">y &lt; y^D</span>)
+              </>
+            ) : (
+              'Priced-Out Paper Readers (y < y^D)'
+            )}
           </span>
         ) : (
           <span className="inline-flex items-center gap-1.5 text-[#15803D] font-medium">
             <span className="inline-block w-3 h-3 bg-[#DCFCE7] border border-[#15803D]" />
-            Newly Served Paper Readers (y &gt; y^D)
+            {isFa ? (
+              <>
+                خوانندگان جدید کاغذی (<span dir="ltr" className="font-mono">y &gt; y^D</span>)
+              </>
+            ) : (
+              'Newly Served Paper Readers (y > y^D)'
+            )}
           </span>
         )}
       </div>

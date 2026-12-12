@@ -38,6 +38,10 @@
   font-family: var(--font-serif);
 }
 
+.font-persian {
+  font-family: "Vazirmatn", "Tahoma", "Geeza Pro", "DejaVu Sans", sans-serif;
+}
+
 .math-var {
   font-family: var(--font-serif);
   font-style: italic;
@@ -163,6 +167,14 @@ input[type="range"].academic-slider::-moz-range-thumb {
   animation: drawerRise 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+.pdf-capture-static,
+.pdf-capture-static *,
+.pdf-capture-static *::before,
+.pdf-capture-static *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -170,5 +182,30 @@ input[type="range"].academic-slider::-moz-range-thumb {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  @page {
+    size: landscape;
+    margin: 0.4in;
+  }
+
+  html,
+  body,
+  #root {
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  .print-slide-page {
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .print-slide-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
   }
 }

@@ -7,11 +7,13 @@ import {
   solveCase1IndependentLeader,
   solveCase2PaperLeadersSymmetric,
 } from '../../model/ebookModel';
+import { useLanguage } from '../../context/LanguageContext';
 
 /* ============================================================================
  * 1. Proposition 2 Chart: Prices P_A/B^2 and P_e^2 vs rho in Case 2
  * ========================================================================== */
 export const Proposition2Chart: React.FC<{ te1: number }> = ({ te1 }) => {
+  const { isFa } = useLanguage();
   const V = BASELINE_PARAMS.V;
   const threshold = getProposition1Threshold({ te1, t: BASELINE_PARAMS.t });
   const isRelaxed = V < threshold;
@@ -48,10 +50,15 @@ export const Proposition2Chart: React.FC<{ te1: number }> = ({ te1 }) => {
 
   return (
     <svg
+      direction="ltr"
       viewBox={`0 0 ${W} ${H}`}
       className="w-full h-auto select-none"
       role="img"
-      aria-label={`Proposition 2 chart of paper and e-book prices versus rho at te1 equals ${te1}`}
+      aria-label={
+        isFa
+          ? `نمودار قضیه ۲ برای قیمت کتاب کاغذی و الکترونیکی بر حسب ρ در t_e1 برابر ${te1}`
+          : `Proposition 2 chart of paper and e-book prices versus rho at te1 equals ${te1}`
+      }
     >
       {/* Gridlines */}
       {[16, 17, 18, 19, 20].map((v) => (
@@ -70,8 +77,14 @@ export const Proposition2Chart: React.FC<{ te1: number }> = ({ te1 }) => {
 
       {/* Duopoly reference line */}
       <line x1={padL} y1={duopolyY} x2={W - padR} y2={duopolyY} stroke="#78716C" strokeWidth="1.25" strokeDasharray="4 3" />
-      <text x={padL + 6} y={duopolyY - 5} className="fill-[#57534E] font-mono text-[9.5px]">
-        Duopoly P^D = $18.00
+      <text
+        x={padL + 6}
+        y={duopolyY - 5}
+        direction={isFa ? 'rtl' : 'ltr'}
+        textAnchor={isFa ? 'end' : 'start'}
+        className={`fill-[#57534E] text-[9.5px] ${isFa ? '' : 'font-mono'}`}
+      >
+        {isFa ? 'انحصار دوجانبه P^D = $18.00' : 'Duopoly P^D = $18.00'}
       </text>
 
       {/* Curves */}
@@ -99,24 +112,49 @@ export const Proposition2Chart: React.FC<{ te1: number }> = ({ te1 }) => {
           {r.toFixed(1)}
         </text>
       ))}
-      <text x={padL + plotW / 2} y={H - 8} textAnchor="middle" className="fill-[#57534E] text-[11px] font-medium">
-        Share of Consumers Considering E-Books (ρ)
+      <text
+        x={padL + plotW / 2}
+        y={H - 8}
+        textAnchor="middle"
+        direction={isFa ? 'rtl' : 'ltr'}
+        className="fill-[#57534E] text-[10.5px] font-medium"
+      >
+        {isFa ? 'سهم مصرف‌کنندگان علاقه‌مند به کتاب الکترونیکی (ρ)' : 'Share of Consumers Considering E-Books (ρ)'}
       </text>
-      <text x={padL} y={padT - 8} className="fill-[#1D4ED8] text-[10.5px] font-semibold">
-        Paper Price P^2 (Left)
+      <text
+        x={padL}
+        y={padT - 8}
+        textAnchor={isFa ? 'end' : 'start'}
+        direction={isFa ? 'rtl' : 'ltr'}
+        className="fill-[#1D4ED8] text-[10px] font-semibold"
+      >
+        {isFa ? 'قیمت کاغذی P^2 (چپ)' : 'Paper Price P^2 (Left)'}
       </text>
-      <text x={W - padR} y={padT - 8} textAnchor="end" className="fill-[#B45309] text-[10.5px] font-semibold">
-        E-Book Price P_e^2 (Right)
+      <text
+        x={W - padR}
+        y={padT - 8}
+        textAnchor={isFa ? 'start' : 'end'}
+        direction={isFa ? 'rtl' : 'ltr'}
+        className="fill-[#B45309] text-[10px] font-semibold"
+      >
+        {isFa ? 'قیمت الکترونیکی P_e^2 (راست)' : 'E-Book Price P_e^2 (Right)'}
       </text>
 
       {/* Dynamic Slope Annotation */}
       <text
         x={padL + plotW - 6}
         y={padT + 18}
-        textAnchor="end"
-        className={`text-[10.5px] font-semibold ${isRelaxed ? 'fill-[#B91C1C]' : 'fill-[#15803D]'}`}
+        textAnchor={isFa ? 'start' : 'end'}
+        direction={isFa ? 'rtl' : 'ltr'}
+        className={`text-[10px] font-semibold ${isRelaxed ? 'fill-[#B91C1C]' : 'fill-[#15803D]'}`}
       >
-        {isRelaxed ? '▲ Both prices rise in ρ (Competition Relaxed)' : '▼ Both prices fall in ρ (Price War)'}
+        {isRelaxed
+          ? isFa
+            ? '▲ افزایش هر دو قیمت با ρ (کاهش شدت رقابت)'
+            : '▲ Both prices rise in ρ (Competition Relaxed)'
+          : isFa
+            ? '▼ کاهش هر دو قیمت با ρ (جنگ قیمتی)'
+            : '▼ Both prices fall in ρ (Price War)'}
       </text>
     </svg>
   );
@@ -126,6 +164,7 @@ export const Proposition2Chart: React.FC<{ te1: number }> = ({ te1 }) => {
  * 2. Section 5.1 Dual Asymmetry Charts: Prices vs k (m=1) & U-Shape vs m (k=1)
  * ========================================================================== */
 export const AsymmetryDualCharts: React.FC = () => {
+  const { isFa } = useLanguage();
   const [selectedM, setSelectedM] = useState(CRITICAL_M_STAR);
 
   // Left chart: k from 0.72 to 1.0 (m = 1)
@@ -165,11 +204,15 @@ export const AsymmetryDualCharts: React.FC = () => {
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
       {/* Left: Effect of physical asymmetry k (m=1) */}
       <div className="bg-white border border-[#DFDCD4] rounded-lg p-4">
-        <div className="flex items-baseline justify-between mb-1">
-          <h3 className="text-sm font-semibold text-[#1A1816]">A. Physical Asymmetry (k, with m = 1)</h3>
-          <span className="font-mono text-xs text-[#57534E]">k ↓ = Stronger Online Reach</span>
+        <div className="flex items-baseline justify-between gap-2 mb-1">
+          <h3 className="text-sm font-semibold text-[#1A1816]">
+            {isFa ? 'الف) عدم تقارن فیزیکی (k با m = 1)' : 'A. Physical Asymmetry (k, with m = 1)'}
+          </h3>
+          <span className={`text-xs text-[#57534E] ${isFa ? '' : 'font-mono'}`}>
+            {isFa ? 'k ↓ = نفوذ بیشتر آنلاین' : 'k ↓ = Stronger Online Reach'}
+          </span>
         </div>
-        <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto select-none">
+        <svg direction="ltr" viewBox={`0 0 ${W} ${H}`} className="w-full h-auto select-none">
           {[2.8, 3.0, 3.2, 3.4].map((v) => (
             <g key={v}>
               <line x1={padL} y1={kPeToY(v)} x2={W - padR} y2={kPeToY(v)} stroke="#EAE7DF" />
@@ -191,25 +234,51 @@ export const AsymmetryDualCharts: React.FC = () => {
               {v.toFixed(2)}
             </text>
           ))}
-          <text x={padL + plotW / 2} y={H - 6} textAnchor="middle" className="fill-[#57534E] text-[10.5px]">
-            Physical Market Asymmetry Parameter (k)
+          <text
+            x={padL + plotW / 2}
+            y={H - 6}
+            textAnchor="middle"
+            direction={isFa ? 'rtl' : 'ltr'}
+            className="fill-[#57534E] text-[10px]"
+          >
+            {isFa ? 'پارامتر عدم تقارن بازار فیزیکی (k)' : 'Physical Market Asymmetry Parameter (k)'}
           </text>
-          <text x={padL + 8} y={padT + 14} className="fill-[#B45309] text-[10.5px] font-semibold">
-            E-Book Price P_e^1(k) rises monotonically
+          <text
+            x={padL + 8}
+            y={padT + 14}
+            textAnchor={isFa ? 'end' : 'start'}
+            direction={isFa ? 'rtl' : 'ltr'}
+            className="fill-[#B45309] text-[10px] font-semibold"
+          >
+            {isFa ? 'قیمت الکترونیکی P_e^1(k) به‌طور یکنواخت افزایشی است' : 'E-Book Price P_e^1(k) rises monotonically'}
           </text>
         </svg>
         <p className="text-xs text-[#57534E] mt-1 leading-relaxed">
-          As <span className="math-var">k</span> falls, Seller A reaches more readers, forcing E to cut <span className="math-var">P</span><sub>e</sub>. Price competition intensifies and Offline Seller B loses price, share, and profit.
+          {isFa ? (
+            <>
+              با کاهش <span className="math-var">k</span>، فروشنده A به خوانندگان بیشتری دسترسی می‌یابد و E ناچار به کاهش{' '}
+              <span className="math-var">P</span><sub>e</sub> می‌شود؛ رقابت قیمتی تشدید شده و فروشنده آفلاین B قیمت، سهم و سود از دست می‌دهد.
+            </>
+          ) : (
+            <>
+              As <span className="math-var">k</span> falls, Seller A reaches more readers, forcing E to cut{' '}
+              <span className="math-var">P</span><sub>e</sub>. Price competition intensifies and Offline Seller B loses price, share, and profit.
+            </>
+          )}
         </p>
       </div>
 
       {/* Right: Non-monotonic U-Shape in m (k=1) */}
       <div className="bg-white border border-[#DFDCD4] rounded-lg p-4">
-        <div className="flex items-baseline justify-between mb-1">
-          <h3 className="text-sm font-semibold text-[#1A1816]">B. E-Book Asymmetry U-Curve (m, with k = 1)</h3>
-          <span className="font-mono text-xs text-[#B91C1C] font-medium">m* = √2 − 1 ≈ 0.414</span>
+        <div className="flex items-baseline justify-between gap-2 mb-1">
+          <h3 className="text-sm font-semibold text-[#1A1816]">
+            {isFa ? 'ب) منحنی U عدم تقارن دیجیتال (m با k = 1)' : 'B. E-Book Asymmetry U-Curve (m, with k = 1)'}
+          </h3>
+          <span className="font-mono text-xs text-[#B91C1C] font-medium" dir="ltr">
+            m* = √2 − 1 ≈ 0.414
+          </span>
         </div>
-        <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto select-none">
+        <svg direction="ltr" viewBox={`0 0 ${W} ${H}`} className="w-full h-auto select-none">
           {[3.3, 3.35, 3.4, 3.45, 3.5].map((v) => (
             <g key={v}>
               <line x1={padL} y1={mPeToY(v)} x2={W - padR} y2={mPeToY(v)} stroke="#EAE7DF" />
@@ -232,9 +301,11 @@ export const AsymmetryDualCharts: React.FC = () => {
           <text
             x={mToX(CRITICAL_M_STAR) + 5}
             y={padT + 12}
-            className="fill-[#B91C1C] font-mono text-[9.5px] font-semibold"
+            textAnchor={isFa ? 'end' : 'start'}
+            direction={isFa ? 'rtl' : 'ltr'}
+            className={`fill-[#B91C1C] text-[9.5px] font-semibold ${isFa ? '' : 'font-mono'}`}
           >
-            Min at m* = 0.414
+            {isFa ? 'کمینه در m* = 0.414' : 'Min at m* = 0.414'}
           </text>
 
           {/* U-shaped Pe curve */}
@@ -262,17 +333,32 @@ export const AsymmetryDualCharts: React.FC = () => {
               {v.toFixed(2)}
             </text>
           ))}
-          <text x={padL + plotW / 2} y={H - 6} textAnchor="middle" className="fill-[#57534E] text-[10.5px]">
-            E-Book Market Asymmetry Parameter (m)
+          <text
+            x={padL + plotW / 2}
+            y={H - 6}
+            textAnchor="middle"
+            direction={isFa ? 'rtl' : 'ltr'}
+            className="fill-[#57534E] text-[10px]"
+          >
+            {isFa ? 'پارامتر عدم تقارن بازار الکترونیکی (m)' : 'E-Book Market Asymmetry Parameter (m)'}
           </text>
         </svg>
 
         <div className="mt-1.5 flex items-center gap-3">
           <label htmlFor="u-curve-m" className="text-xs font-medium text-[#1A1816] whitespace-nowrap">
-            Inspect m = <span className="font-mono">{selectedM.toFixed(2)}</span>
+            {isFa ? (
+              <>
+                بررسی <span dir="ltr" className="font-mono">m = {selectedM.toFixed(2)}</span>
+              </>
+            ) : (
+              <>
+                Inspect m = <span className="font-mono">{selectedM.toFixed(2)}</span>
+              </>
+            )}
           </label>
           <input
             id="u-curve-m"
+            dir="ltr"
             type="range"
             min="0.02"
             max="1.0"
@@ -281,7 +367,7 @@ export const AsymmetryDualCharts: React.FC = () => {
             onChange={(e) => setSelectedM(parseFloat(e.target.value))}
             className="academic-slider flex-1"
           />
-          <span className="font-mono text-xs text-[#1D4ED8] font-semibold tabular-nums whitespace-nowrap">
+          <span className="font-mono text-xs text-[#1D4ED8] font-semibold tabular-nums whitespace-nowrap" dir="ltr">
             P_e = ${eqAtM.Pe.toFixed(3)} · P_A = ${eqAtM.PA.toFixed(3)}
           </span>
         </div>
@@ -294,6 +380,7 @@ export const AsymmetryDualCharts: React.FC = () => {
  * 3. Figure 5: 3D Isometric Surface Plot of TR_IE/TR_AE and TR_IE/TR_BE
  * ========================================================================== */
 export const Figure5SurfaceViz: React.FC = () => {
+  const { isFa } = useLanguage();
   const [surface, setSurface] = useState<'AE' | 'BE'>('AE');
   const [hovered, setHovered] = useState<{ m: number; k: number; val: number } | null>(null);
 
@@ -383,7 +470,7 @@ export const Figure5SurfaceViz: React.FC = () => {
               surface === 'AE' ? 'bg-white text-[#1E3A8A] shadow-xs' : 'text-[#57534E] hover:text-[#1A1816]'
             }`}
           >
-            Online A Owns E (TR_IE / TR_AE)
+            {isFa ? 'مالکیت آنلاین A (TR_IE / TR_AE)' : 'Online A Owns E (TR_IE / TR_AE)'}
           </button>
           <button
             type="button"
@@ -395,18 +482,26 @@ export const Figure5SurfaceViz: React.FC = () => {
               surface === 'BE' ? 'bg-white text-[#166534] shadow-xs' : 'text-[#57534E] hover:text-[#1A1816]'
             }`}
           >
-            Offline B Owns E (TR_IE / TR_BE)
+            {isFa ? 'مالکیت آفلاین B (TR_IE / TR_BE)' : 'Offline B Owns E (TR_IE / TR_BE)'}
           </button>
         </div>
 
-        <div className="font-mono text-xs text-[#1A1816] tabular-nums">
-          {hovered
-            ? `m=${hovered.m.toFixed(2)}, k=${hovered.k.toFixed(3)} → Ratio ${hovered.val.toFixed(4)}`
-            : 'Hover surface tiles to inspect exact (m, k) ratio'}
+        <div className="text-xs text-[#1A1816] tabular-nums">
+          {hovered ? (
+            <span className="font-mono" dir="ltr">
+              m={hovered.m.toFixed(2)}, k={hovered.k.toFixed(3)} → {hovered.val.toFixed(4)}
+            </span>
+          ) : (
+            <span className="text-[#57534E]">
+              {isFa
+                ? 'نشانگر را روی سطح ببرید تا نسبت دقیق (m, k) نمایش داده شود'
+                : 'Hover surface tiles to inspect exact (m, k) ratio'}
+            </span>
+          )}
         </div>
       </div>
 
-      <svg viewBox="0 0 470 300" className="w-full h-auto max-h-[305px] select-none">
+      <svg direction="ltr" viewBox="0 0 470 300" className="w-full h-auto max-h-[305px] select-none">
         {/* Base floor & vertical Z axis */}
         <polygon
           points={`${b00.x},${b00.y} ${b10.x},${b10.y} ${b11.x},${b11.y} ${b01.x},${b01.y}`}
@@ -445,11 +540,23 @@ export const Figure5SurfaceViz: React.FC = () => {
         ))}
 
         {/* Axis labels */}
-        <text x={(b00.x + b10.x) / 2 - 28} y={(b00.y + b10.y) / 2 + 34} textAnchor="middle" className="fill-[#1A1816] text-[11px] font-semibold">
-          E-book Asymmetry m (0 → 1)
+        <text
+          x={(b00.x + b10.x) / 2 - 28}
+          y={(b00.y + b10.y) / 2 + 34}
+          textAnchor="middle"
+          direction={isFa ? 'rtl' : 'ltr'}
+          className="fill-[#1A1816] text-[10.5px] font-semibold"
+        >
+          {isFa ? 'عدم تقارن دیجیتال m (0 تا 1)' : 'E-book Asymmetry m (0 → 1)'}
         </text>
-        <text x={(b10.x + b11.x) / 2 + 34} y={(b10.y + b11.y) / 2 + 24} textAnchor="middle" className="fill-[#1A1816] text-[11px] font-semibold">
-          Physical k (0.90 → 1.00)
+        <text
+          x={(b10.x + b11.x) / 2 + 34}
+          y={(b10.y + b11.y) / 2 + 24}
+          textAnchor="middle"
+          direction={isFa ? 'rtl' : 'ltr'}
+          className="fill-[#1A1816] text-[10.5px] font-semibold"
+        >
+          {isFa ? 'فیزیکی k (0.90 تا 1.00)' : 'Physical k (0.90 → 1.00)'}
         </text>
         <text x={t00.x - 18} y={t00.y - 16} textAnchor="middle" className="fill-[#1A1816] font-mono text-[10.5px] font-semibold">
           {surface === 'AE' ? 'TR_IE / TR_AE' : 'TR_IE / TR_BE'}
@@ -463,6 +570,7 @@ export const Figure5SurfaceViz: React.FC = () => {
  * 4. Figure 6: Total Readership TR_IE, TR_BE, TR_D, TR_AE vs m
  * ========================================================================== */
 export const Figure6ReadershipChart: React.FC<{ k: number }> = ({ k }) => {
+  const { isFa } = useLanguage();
   const [inspectM, setInspectM] = useState(0.5);
 
   const ms = Array.from({ length: 41 }, (_, i) => i / 40);
@@ -503,10 +611,15 @@ export const Figure6ReadershipChart: React.FC<{ k: number }> = ({ k }) => {
   return (
     <div>
       <svg
+        direction="ltr"
         viewBox={`0 0 ${W} ${H}`}
         className="w-full h-auto select-none"
         role="img"
-        aria-label={`Figure 6 Total Readership curves as a function of m with k equal to ${k.toFixed(2)}`}
+        aria-label={
+          isFa
+            ? `شکل ۶ منحنی‌های کل کتاب‌خوانی بر حسب m در k برابر ${k.toFixed(2)}`
+            : `Figure 6 Total Readership curves as a function of m with k equal to ${k.toFixed(2)}`
+        }
       >
         {/* Horizontal gridlines */}
         {Array.from({ length: 5 }, (_, idx) => yMin + (idx / 4) * (yMax - yMin)).map((v, idx) => (
@@ -551,8 +664,14 @@ export const Figure6ReadershipChart: React.FC<{ k: number }> = ({ k }) => {
           stroke="#15803D"
           strokeWidth="1"
         />
-        <text x={toX(0) + 15} y={toY(series[0].TR_IE) - 24} className="fill-[#15803D] font-mono text-[9.5px] font-semibold">
-          At m=0: TR_BE = TR_IE
+        <text
+          x={toX(0) + 15}
+          y={toY(series[0].TR_IE) - 24}
+          textAnchor={isFa ? 'end' : 'start'}
+          direction={isFa ? 'rtl' : 'ltr'}
+          className={`fill-[#15803D] text-[9.5px] font-semibold ${isFa ? '' : 'font-mono'}`}
+        >
+          {isFa ? 'در m=0: TR_BE = TR_IE' : 'At m=0: TR_BE = TR_IE'}
         </text>
 
         {/* Direct Right-End Labels */}
@@ -578,8 +697,16 @@ export const Figure6ReadershipChart: React.FC<{ k: number }> = ({ k }) => {
             {m.toFixed(1)}
           </text>
         ))}
-        <text x={padL + plotW / 2} y={H - 6} textAnchor="middle" className="fill-[#57534E] text-[11px] font-medium">
-          E-Book Market Asymmetry (m) · 0 = Perfect Asymmetry, 1 = Symmetric
+        <text
+          x={padL + plotW / 2}
+          y={H - 6}
+          textAnchor="middle"
+          direction={isFa ? 'rtl' : 'ltr'}
+          className="fill-[#57534E] text-[10.5px] font-medium"
+        >
+          {isFa
+            ? 'عدم تقارن بازار الکترونیکی (m) · 0 = عدم تقارن کامل، 1 = متقارن'
+            : 'E-Book Market Asymmetry (m) · 0 = Perfect Asymmetry, 1 = Symmetric'}
         </text>
       </svg>
 
@@ -587,10 +714,19 @@ export const Figure6ReadershipChart: React.FC<{ k: number }> = ({ k }) => {
       <div className="mt-2 bg-[#F8F7F4] border border-[#DFDCD4] rounded-md px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-[200px] flex-1">
           <label htmlFor="fig6-m-slider" className="text-xs font-semibold text-[#1A1816] whitespace-nowrap">
-            Slice m = <span className="font-mono">{inspectM.toFixed(2)}</span>
+            {isFa ? (
+              <>
+                برش <span dir="ltr" className="font-mono">m = {inspectM.toFixed(2)}</span>
+              </>
+            ) : (
+              <>
+                Slice m = <span className="font-mono">{inspectM.toFixed(2)}</span>
+              </>
+            )}
           </label>
           <input
             id="fig6-m-slider"
+            dir="ltr"
             type="range"
             min="0"
             max="1"
@@ -600,7 +736,7 @@ export const Figure6ReadershipChart: React.FC<{ k: number }> = ({ k }) => {
             className="academic-slider flex-1"
           />
         </div>
-        <div className="flex items-center gap-4 font-mono text-xs tabular-nums">
+        <div className="flex items-center gap-4 font-mono text-xs tabular-nums" dir="ltr">
           <span className="text-[#B45309] font-semibold">IE: {current.independent.totalReadership.toFixed(3)}</span>
           <span className="text-[#15803D] font-semibold">BE: {current.offlineOwnsE.totalReadership.toFixed(3)}</span>
           <span className="text-[#57534E]">Duop: {current.duopoly.totalReadership.toFixed(3)}</span>
